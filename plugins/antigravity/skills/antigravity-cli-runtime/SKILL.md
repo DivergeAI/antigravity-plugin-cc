@@ -13,16 +13,17 @@ Primary helper:
 
 Flags understood by `task`:
 - `--read-only` (the script's default): Antigravity may read files only. File writes and all terminal commands are denied with permission rules (`write_file(/)`, `command(*)`).
-- `--write`: Antigravity may create and edit files (`--mode accept-edits`). Terminal commands are still auto-denied because print mode cannot ask for approval.
+- `--write`: Antigravity may create and edit files inside the project folder (`--mode accept-edits`). Writes outside the folder and terminal commands are auto-denied because print mode cannot ask for approval (both verified).
 - `--full-access`: passes `--dangerously-skip-permissions`. Commands and edits anywhere on the machine. Only on the user's explicit request. Note: `agy --sandbox` was tested and does NOT stop writes outside the folder, so it is not used as a safety layer.
 - `--model <id>`, `--effort <none|low|medium|high|xhigh|max>`, `--timeout <seconds>` (0 = no limit).
 - `--resume-last`: continue the most recent Antigravity task conversation started from this folder.
 - `--background`: the companion starts a detached worker and prints a job id right away.
 
-Other subcommands: `setup [--json]`, `review [--base <ref>] [--scope auto|working-tree|branch] [--background]`, `adversarial-review [same] [focus text]`, `status [job] [--all]`, `result [job]`, `cancel [job]`, `task-resume-candidate --json`.
+Other subcommands: `setup [--json] [--enable-review-gate|--disable-review-gate]`, `transfer [--source <jsonl>]`, `status [job] [--wait] [--timeout-ms <ms>] [--all]`, `review [--base <ref>] [--scope auto|working-tree|branch] [--background]`, `adversarial-review [same] [focus text]`, `result [job]`, `cancel [job]`, `task-resume-candidate --json`.
 
 Rules:
 - One `task` call per handoff. Return its stdout unchanged.
 - Strip `--wait`, `--resume`, `--fresh` from the task text; map `--resume` to `--resume-last`.
 - Do not solve the task yourself or add analysis outside the forwarded prompt. You may tighten the user's wording into a clearer prompt (goal, files, constraints, what "done" looks like), nothing more.
-- Job records live in `~/.claude/antigravity-companion/jobs/`.
+- Job records live in `~/.claude/antigravity-companion/jobs/`; per-workspace config (review gate) in `~/.claude/antigravity-companion/config/`.
+- Use the `antigravity-prompting` skill to shape the task text.

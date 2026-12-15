@@ -23,4 +23,4 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/agy-companion.mjs" review $ARGUMENTS
 ```
 Use a Bash `timeout` of 600000. Return stdout verbatim.
 
-Background: run the same command with `--background` added (the companion detaches and returns a job id). Then tell the user: "Antigravity review started in the background. Check `/antigravity:status` for progress."
+Background: run the same command with `--background` added (the companion detaches and returns a job id). Then tell the user: "Antigravity review started in the background. Check `/antigravity:status` for progress, or `/antigravity:status <job> --wait` to wait for it."
