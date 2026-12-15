@@ -1,6 +1,6 @@
 ---
 description: Delegate investigation, a fix, or follow-up work to Google Antigravity (agy) through the rescue subagent
-argument-hint: "[--background|--wait] [--resume|--fresh] [--read-only|--write|--full-access] [--model <id>] [--effort <none|low|medium|high|xhigh|max>] [what Antigravity should investigate, solve, or continue]"
+argument-hint: "[--background|--wait] [--resume|--fresh] [--read-only|--write|--full-access] [--model <id|neon|carbon|hydrogen|opus|sonnet>] [--effort <none|low|medium|high|xhigh|max>] [what Antigravity should investigate, solve, or continue]"
 allowed-tools: Bash(node:*), AskUserQuestion, Agent
 ---
 

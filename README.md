@@ -42,7 +42,7 @@ Claude can also call the `antigravity-rescue` subagent on its own when it wants 
 
 ```text
 /antigravity:rescue --read-only find why the signup form rejects valid emails
-/antigravity:rescue --background --model gemini-4-hydrogen-high refactor the report builder into smaller functions
+/antigravity:rescue --background --model hydrogen refactor the report builder into smaller functions
 /antigravity:status --wait
 /antigravity:rescue --resume apply the top fix
 /antigravity:review --base main
@@ -61,9 +61,25 @@ Claude can also call the `antigravity-rescue` subagent on its own when it wants 
 
 Reviews, the review gate and transfer always run read-only. All three limits were verified against `agy` 1.5.30. `agy --sandbox` did not stop writes outside the folder in testing, so the plugin does not rely on it.
 
-Other flags: `--model <id>` (see `agy models`), `--effort none|low|medium|high|xhigh|max`, `--background`, `--wait`, `--resume` / `--fresh`, `--timeout <seconds>`.
+Other flags: `--model <name|id>` (see Models below), `--effort none|low|medium|high|xhigh|max`, `--background`, `--wait`, `--resume` / `--fresh`, `--timeout <seconds>`.
 
 When a run is blocked by its access level, the output says which action was blocked and which flag would allow it.
+
+## Models
+
+With no `--model`, Antigravity uses the model currently selected in Antigravity itself. Every result header names the model that actually answered, for example `model: Gemini 4 Neon (High) (Antigravity default)`.
+
+Pass a full id from `agy models`, or a short name like the Codex plugin's `spark`:
+
+| Short name | Model id | Levels (`name-level`) |
+|---|---|---|
+| `neon` | `gemini-4-neon-high` | low, medium, high, xhigh |
+| `carbon` | `gemini-4-carbon-high` | low, medium, high |
+| `hydrogen` | `gemini-4-hydrogen-high` | low, medium, high, xhigh |
+| `opus` | `claude-opus-5-5-high` | low, medium, high |
+| `sonnet` | `claude-sonnet-5-5-medium` | low, medium |
+
+Examples: `--model hydrogen-xhigh`, `--model opus-low`. Any other value is passed to `agy` unchanged.
 
 ## Stop-time review gate
 
@@ -82,6 +98,7 @@ Antigravity has no native import of Claude sessions, so this is a condensed hand
 - `scripts/agy-companion.mjs` runs `agy -p … --output-format stream-json`. It records each run as a job in `~/.claude/antigravity-companion/jobs/` and updates the job's progress from the stream.
 - Background runs are detached worker processes, so they survive the command that started them.
 - `--resume` passes the previous run's conversation id back to `agy --conversation`.
+- `agy` does not report the model in its output, so each run writes its own log (`--log-file`); the companion reads the model from it and deletes the log after a successful run.
 - Reviews pass `schemas/review-output.schema.json` to `agy --json-schema` and render the structured result.
 - `SessionStart` and `SessionEnd` hooks tag jobs with the Claude session. When a session ends, its running jobs are stopped and its job records are removed.
 - The `antigravity-prompting` skill gives the rescue agent a prompt structure, recipes and antipatterns for Antigravity.
@@ -89,7 +106,7 @@ Antigravity has no native import of Claude sessions, so this is a condensed hand
 ## Development
 
 ```bash
-npm test             # 29 tests against a fake agy (no network, no quota)
+npm test             # 32 tests against a fake agy (no network, no quota)
 npm run check-version
 claude plugin validate .
 ```

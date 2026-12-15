@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-15)
+
+- Short model names, like the Codex plugin's `spark`: `neon`, `carbon`, `hydrogen`, `opus`, `sonnet`, with an optional level (`hydrogen-xhigh`, `opus-low`).
+- Every result names the model that actually answered, including Antigravity's default, read from a per-run `agy` log that is deleted after a successful run.
+- 32 tests.
+
 ## 0.2.0 (2026-12-15)
 
 Brings the plugin to feature parity with the Codex plugin.

@@ -94,6 +94,35 @@ test("a single argument string is tokenised like slash-command $ARGUMENTS", () =
   assert.match(r.out, /PROMPT_HEAD=fix the login bug/);
 });
 
+test("the model that answered is shown, default or chosen", () => {
+  const box = sandbox();
+  const d = run(box, ["task", "x"]);
+  assert.match(d.out, /model: Fake Default \(High\) \(Antigravity default\)/);
+  const c = run(box, ["task", "--model", "gemini-x", "x"]);
+  assert.match(c.out, /model: Fake gemini-x \(`gemini-x`\)/);
+  const j = jobJson(box, idOf(c.out));
+  assert.equal(j.modelLabel, "Fake gemini-x");
+  assert.equal(j.logFile, null, "log is removed after a successful run");
+});
+
+test("short model names expand to full ids", () => {
+  const box = sandbox();
+  const cases = {
+    neon: "gemini-4-neon-high", "hydrogen-xhigh": "gemini-4-hydrogen-xhigh", carbon: "gemini-4-carbon-high",
+    opus: "claude-opus-5-5-high", "opus-low": "claude-opus-5-5-low", sonnet: "claude-sonnet-5-5-medium",
+    "gemini-pro-orchestrator": "gemini-pro-orchestrator",
+  };
+  for (const [alias, id] of Object.entries(cases)) {
+    assert.match(run(box, ["task", "--model", alias, "x"]).out, new RegExp(`"--model","${id}"`), alias);
+  }
+});
+
+test("an unavailable level for a short name is rejected", () => {
+  const r = run(sandbox(), ["task", "--model", "sonnet-xhigh", "x"]);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /sonnet levels: low, medium/);
+});
+
 test("invalid effort is rejected", () => {
   assert.equal(run(sandbox(), ["task", "--effort", "turbo", "x"]).code, 2);
 });

@@ -29,7 +29,7 @@ Forwarding rules:
   - Default to `--write` (Antigravity may create and edit files inside the project folder; writes outside it and terminal commands are auto-denied).
   - Use `--read-only` when the user asks for review, diagnosis, research or "don't change anything".
   - Use `--full-access` ONLY when the user explicitly asks Antigravity to run terminal commands or says full access. Never choose it on your own.
-- Leave `--model` unset unless the user names a model; pass the id through (list them with `agy models`, e.g. `gemini-4-hydrogen-high`, `claude-sonnet-5-5-medium`).
+- Leave `--model` unset unless the user names a model. Pass what they named through as-is: a full id from `agy models`, or a short name (`neon`, `carbon`, `hydrogen`, `opus`, `sonnet`, optionally with a level such as `hydrogen-xhigh` or `opus-low`). The companion expands short names.
 - Leave `--effort` unset unless the user asks; accepted values: none, low, medium, high, xhigh, max.
 - `--resume` means add `--resume-last`. `--fresh` means do not. If the user clearly continues earlier Antigravity work ("continue", "keep going", "apply the fix"), add `--resume-last` unless `--fresh` is present.
 - Strip routing flags (`--background`, `--wait`, `--resume`, `--fresh`) from the task text; keep the rest of the user's text as-is.

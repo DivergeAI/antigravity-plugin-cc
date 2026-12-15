@@ -15,7 +15,8 @@ Flags understood by `task`:
 - `--read-only` (the script's default): Antigravity may read files only. File writes and all terminal commands are denied with permission rules (`write_file(/)`, `command(*)`).
 - `--write`: Antigravity may create and edit files inside the project folder (`--mode accept-edits`). Writes outside the folder and terminal commands are auto-denied because print mode cannot ask for approval (both verified).
 - `--full-access`: passes `--dangerously-skip-permissions`. Commands and edits anywhere on the machine. Only on the user's explicit request. Note: `agy --sandbox` was tested and does NOT stop writes outside the folder, so it is not used as a safety layer.
-- `--model <id>`, `--effort <none|low|medium|high|xhigh|max>`, `--timeout <seconds>` (0 = no limit).
+- `--model <id>` or a short name: `neon`, `carbon`, `hydrogen` (Gemini 4, default level high), `opus` (Claude Opus 5.5, high), `sonnet` (Claude Sonnet 5.5, medium); add a level like `hydrogen-xhigh`. Unset means Antigravity's own selected model; the result header always names the model that answered.
+- `--effort <none|low|medium|high|xhigh|max>`, `--timeout <seconds>` (0 = no limit).
 - `--resume-last`: continue the most recent Antigravity task conversation started from this folder.
 - `--background`: the companion starts a detached worker and prints a job id right away.
 

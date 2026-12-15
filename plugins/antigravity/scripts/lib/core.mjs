@@ -16,8 +16,31 @@ export const STATE_BASE = process.env.AGY_COMPANION_STATE_DIR
   || path.join(os.homedir(), ".claude", "antigravity-companion");
 export const JOBS_DIR = path.join(STATE_BASE, "jobs");
 export const CONFIG_DIR = path.join(STATE_BASE, "config");
+export const LOGS_DIR = path.join(STATE_BASE, "logs");
 export const MAX_PROMPT_CHARS = 200_000;
 export const EFFORTS = new Set(["none", "low", "medium", "high", "xhigh", "max"]);
+// Short model names, like the Codex plugin's "spark". A level suffix is
+// optional: hydrogen-xhigh, opus-low. Anything else passes through unchanged.
+export const MODEL_FAMILIES = {
+  neon: { id: (l) => `gemini-4-neon-${l}`, level: "high", levels: ["low", "medium", "high", "xhigh"] },
+  carbon: { id: (l) => `gemini-4-carbon-${l}`, level: "high", levels: ["low", "medium", "high"] },
+  hydrogen: { id: (l) => `gemini-4-hydrogen-${l}`, level: "high", levels: ["low", "medium", "high", "xhigh"] },
+  opus: { id: (l) => `claude-opus-5-5-${l}`, level: "high", levels: ["low", "medium", "high"] },
+  sonnet: { id: (l) => `claude-sonnet-5-5-${l}`, level: "medium", levels: ["low", "medium"] },
+};
+export function resolveModel(name) {
+  if (!name) return null;
+  const m = String(name).trim().toLowerCase().match(/^([a-z]+)(?:-(low|medium|high|xhigh))?$/);
+  const fam = m && MODEL_FAMILIES[m[1]];
+  if (!fam) return String(name).trim();
+  const level = m[2] || fam.level;
+  if (!fam.levels.includes(level)) {
+    const e = new Error(`"${name}" is not available. ${m[1]} levels: ${fam.levels.join(", ")}.`);
+    e.exitCode = 2; throw e;
+  }
+  return fam.id(level);
+}
+
 export const READ_ONLY_SETTINGS = JSON.stringify({ permissions: { deny: ["write_file(/)", "command(*)"] } });
 
 // ---------- small helpers ----------
@@ -106,7 +129,10 @@ export function saveJob(job) {
 export function loadJob(id) {
   try { return JSON.parse(fs.readFileSync(jobFile(id), "utf8")); } catch { return null; }
 }
-export function deleteJob(id) { try { fs.unlinkSync(jobFile(id)); } catch { /* gone */ } }
+export function deleteJob(id) {
+  try { fs.unlinkSync(jobFile(id)); } catch { /* gone */ }
+  try { fs.unlinkSync(path.join(LOGS_DIR, `${id}.log`)); } catch { /* none */ }
+}
 export function listJobs() {
   fs.mkdirSync(JOBS_DIR, { recursive: true });
   return fs.readdirSync(JOBS_DIR).filter((f) => f.endsWith(".json"))
@@ -146,6 +172,7 @@ export function killJob(j) {
 export function agyArgs(job) {
   const a = ["-p", job.prompt, "--output-format", "stream-json", "--print-timeout", `${job.timeout || 0}s`];
   if (job.model) a.push("--model", job.model);
+  if (job.logFile) a.push("--log-file", job.logFile);
   if (job.effort) a.push("--effort", job.effort);
   if (job.resumeConversation) a.push("--conversation", job.resumeConversation);
   if (job.jsonSchema) a.push("--json-schema", job.jsonSchema);
@@ -153,6 +180,15 @@ export function agyArgs(job) {
   else if (job.access === "write") a.push("--mode", "accept-edits");
   else if (job.access === "full") a.push("--dangerously-skip-permissions");
   return a;
+}
+
+// agy does not report the model in its output; its per-run log does.
+export function modelFromLog(file) {
+  try {
+    const txt = fs.readFileSync(file, "utf8");
+    const all = [...txt.matchAll(/selected model override to backend: label="([^"]+)"/g)];
+    return all.length ? all[all.length - 1][1] : null;
+  } catch { return null; }
 }
 
 function describeStep(u) {
@@ -179,6 +215,8 @@ export function runJob(job) {
       Object.assign(job, { status: "failed", error: "agy CLI not found. Run /antigravity:setup.", endedAt: nowIso() });
       saveJob(job); return resolve(job);
     }
+    fs.mkdirSync(LOGS_DIR, { recursive: true });
+    job.logFile = path.join(LOGS_DIR, `${job.id}.log`);
     const child = spawn(bin, agyArgs(job), { cwd: job.cwd, stdio: ["ignore", "pipe", "pipe"] });
     job.status = "running"; job.agyPid = child.pid;
     job.progress = { step: 0, current: "starting", toolsUsed: [], updatedAt: nowIso() };
@@ -224,6 +262,8 @@ export function runJob(job) {
         job.status = "failed";
         job.error = `agy exited (code ${code}${signal ? ", signal " + signal : ""}) without a result.`;
       }
+      job.modelLabel = modelFromLog(job.logFile) || job.modelLabel || null;
+      if (job.status === "completed") { try { fs.unlinkSync(job.logFile); } catch { /* none */ } job.logFile = null; }
       if (job.durationSeconds == null) job.durationSeconds = (Date.parse(job.endedAt) - Date.parse(job.startedAt)) / 1000;
       job.progress.current = null;
       saveJob(job); resolve(job);
@@ -257,7 +297,8 @@ export function renderStructuredReview(s) {
 export function render(job) {
   const head = `## Antigravity ${job.kind} · ${job.status}\n` +
     `Job \`${job.id}\` · ${elapsed(job)} · access: ${job.access}` +
-    (job.model ? ` · model: ${job.model}` : "") + (job.effort ? ` · effort: ${job.effort}` : "");
+    (job.modelLabel ? ` · model: ${job.modelLabel}${job.model ? ` (\`${job.model}\`)` : " (Antigravity default)"}` : job.model ? ` · model: \`${job.model}\`` : "") +
+    (job.effort ? ` · effort: ${job.effort}` : "");
   const body = job.structured && job.kind.includes("review")
     ? renderStructuredReview(job.structured)
     : (job.response || "").replace(/\]\(file:\/\//g, "](").trim();
@@ -284,7 +325,7 @@ export function baseJob(kind, o, prompt, access) {
     id: newId(), kind, cwd: o.flags.cwd ? path.resolve(o.flags.cwd) : process.cwd(),
     sessionId: sessionId(),
     prompt, summary: short(o.text || kind, 80), access,
-    model: o.flags.model || null, effort: o.flags.effort || null,
+    model: resolveModel(o.flags.model), modelRequested: o.flags.model || null, effort: o.flags.effort || null,
     timeout: Number(o.flags.timeout) || 0,
     status: "queued", startedAt: nowIso(),
   };

@@ -33,6 +33,14 @@ if (args.includes("--json-schema")) {
 }
 if (process.env.FAKE_AGY_DENY) result.denied_actions = [{ action: "command", display_name: "Bash" }];
 
+// Like real agy, the per-run log names the model; the output does not.
+if (args.includes("--log-file")) {
+  const model = args.includes("--model") ? args[args.indexOf("--model") + 1] : null;
+  const label = model ? `Fake ${model}` : "Fake Default (High)";
+  (await import("node:fs")).writeFileSync(args[args.indexOf("--log-file") + 1],
+    `I1215 00:00:00.000000 1 model_config_manager.go:379] Propagating selected model override to backend: label="${label}"\n`);
+}
+
 const emit = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 
 if (fmt === "stream-json") {
