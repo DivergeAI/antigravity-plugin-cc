@@ -1,5 +1,7 @@
 # Antigravity plugin for Claude Code
 
+Created by **Abdulaziz Alshamsi**.
+
 Use [Google Antigravity](https://antigravity.google) from inside Claude Code: hand it a task, get a second-opinion code review from a different model family, run work in the background, and resume or cancel it later.
 
 It drives the Antigravity CLI (`agy`) in print mode. Its structure is modelled on the [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc).
