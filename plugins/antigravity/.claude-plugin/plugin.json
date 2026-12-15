@@ -1,0 +1,9 @@
+{
+  "name": "antigravity",
+  "version": "0.1.0",
+  "description": "Use Google Antigravity (agy CLI) from Claude Code to review work or delegate tasks.",
+  "author": { "name": "DivergeAI" },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/DivergeAI/antigravity-plugin-cc",
+  "keywords": ["antigravity", "agy", "gemini", "review", "delegation"]
+}

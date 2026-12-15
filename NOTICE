@@ -1,0 +1,6 @@
+Antigravity plugin for Claude Code
+Copyright 2026 DivergeAI
+
+This project is not affiliated with, endorsed by, or sponsored by Google or Anthropic.
+"Antigravity" and "Gemini" are trademarks of Google LLC. "Claude" and "Claude Code" are trademarks of Anthropic.
+The plugin's structure is modelled on the OpenAI Codex plugin for Claude Code (openai/codex-plugin-cc, Apache-2.0).

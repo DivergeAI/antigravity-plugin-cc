@@ -1,0 +1,15 @@
+{
+  "name": "divergeai-antigravity",
+  "owner": { "name": "DivergeAI" },
+  "metadata": {
+    "description": "Claude Code plugin that drives the Google Antigravity CLI (agy) for delegated tasks and second-opinion reviews."
+  },
+  "plugins": [
+    {
+      "name": "antigravity",
+      "source": "./plugins/antigravity",
+      "description": "Use Google Antigravity (agy CLI) from Claude Code to review work or delegate tasks.",
+      "version": "0.1.0"
+    }
+  ]
+}
